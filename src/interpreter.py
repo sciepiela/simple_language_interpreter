@@ -1,6 +1,7 @@
 symbols = [' ', '(', ')', '{', '}', ';', '\n', '\t', ]
 two_char_ops = ['==', '!=', '<=', '>='] # to zostanie wykorzystane do naprawienia błdów powodowanych przez wyrażenia typu "a==b" (bez spacji)
-keywords = ['var', 'logic', 'if', 'while', 'true', 'false']
+keywords = ['var', 'logic', 'if', 'while']
+
 token_type = {
     # Operatory matematyczne
     '+': 'PLUS', '-': 'MINUS', '*': 'STAR', '/': 'SLASH', '=': 'EQUAL',
@@ -8,6 +9,10 @@ token_type = {
     ';': 'SEMICOLON', '(': 'LPAREN', ')': 'RPAREN', '{': 'LBRACE', '}': 'RBRACE',
     # logiczne
     '==': 'DEQUAL', '!=': 'NEQUAL', '<=': 'LEQUAL', '>=': 'GEQUAL', '<': 'LESS', '>': 'GREATER', '&': 'AND', '|': 'OR', '!': 'NOT',
+    # słowa klucze - wypisane dla spójności
+    'var': 'VAR', 'logic': 'LOGIC', 'if': 'IF', 'while': 'WHILE',
+    # inne - wypisane dla spójności
+    'NUMBER': '', 'IDENTIFIER': '', 'BOOLEAN': ''
 }
 """
 Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
@@ -74,7 +79,7 @@ class Interpreter:
                     lexeme = ""
             else: # jeśli trafiamy na symbol to go oddzielnie dodajemy 
                 self.lexemes.append(char)
-                lexeme = ""
+                lexeme = "" 
 
     def tokenizer(self):
         """Metoda ta kategoryzuje lexemy i pomija te które nie pasują do żadnej kategorii"""
@@ -89,6 +94,8 @@ class Interpreter:
                 t_type = token_type[lexem]  # to będzie to zapisane jako 'NUMBER'
             elif lexem[0].isdigit():        # także o ile narazie jest ok, to jeszcze trzeba to poprawić
                 t_type = 'NUMBER'
+            elif lexem in ['true', 'false']:
+                t_type = 'BOOLEAN'
             else:
                 t_type = 'IDENTIFIER'
                 

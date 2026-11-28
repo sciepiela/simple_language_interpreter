@@ -27,6 +27,9 @@ class Parser:
         return expr
 
     def logic(self):
+        return self.parse_binary(self.comparison, ["OR", "AND"])
+
+    def comparison(self):
         return self.parse_binary(self.arithm, ["DEQUAL", "NEQUAL", "LEQUAL", "GEQUAL", "LESS", "GREATER"])
 
     def arithm(self):
@@ -44,14 +47,32 @@ class Parser:
         return self.literal()
 
     def literal(self) -> Expression:
-        value = self.tokens[self.current][1]
-        self.advance()
-        return Literal(value)
+        """Element związany z grupowaniem wykonany przez SI"""
+        token = self.tokens[self.current]
+        if token[0] in["NUMBER", "IDENTIFIER"]:
+            self.advance()
+            return Literal(token)
+        if token[0] == "LPAREN":
+            self.advance()
+            expr = self.logic()
+            token = self.tokens[self.current]
+            if token[0] == "RPAREN":
+                self.advance()
+                return Group(expr)
+            print("błąd: oczekiwano ')'")
+            return Expression()
+        else:
+            print(f"błąd drzewa; token: {token}")
+            return Expression()
+
 
     def print_ast(self, node: Expression, indent: str = "") -> None:
-        """Napisane przez AI - na potrzeby testów"""
+        """Napisane przez SI - na potrzeby testów"""
         if isinstance(node, Literal):
             print(f"{indent}Literal({node.value!r})")
+        elif isinstance(node, Group):
+            print(f"{indent}Group")
+            self.print_ast(node.expr, indent + "  ")
         elif isinstance(node, Unary):
             op_type, op_lexeme = node.operator
             print(f"{indent}Unary({op_type}: {op_lexeme!r})")
