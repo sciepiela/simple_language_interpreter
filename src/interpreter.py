@@ -1,22 +1,8 @@
-symbols = [' ', '(', ')', '{', '}', ';', '\n', '\t', ]
-two_char_ops = ['==', '!=', '<=', '>='] # to zostanie wykorzystane do naprawienia błdów powodowanych przez wyrażenia typu "a==b" (bez spacji)
-keywords = ['var', 'logic', 'if', 'while']
-
-token_type = {
-    # Operatory matematyczne
-    '+': 'PLUS', '-': 'MINUS', '*': 'STAR', '/': 'SLASH', '=': 'EQUAL',
-    # poniżej inne znaczki
-    ';': 'SEMICOLON', '(': 'LPAREN', ')': 'RPAREN', '{': 'LBRACE', '}': 'RBRACE',
-    # logiczne
-    '==': 'DEQUAL', '!=': 'NEQUAL', '<=': 'LEQUAL', '>=': 'GEQUAL', '<': 'LESS', '>': 'GREATER', '&': 'AND', '|': 'OR', '!': 'NOT',
-    # słowa klucze - wypisane dla spójności
-    'var': 'VAR', 'logic': 'LOGIC', 'if': 'IF', 'while': 'WHILE',
-    # inne - wypisane dla spójności
-    'NUMBER': '', 'IDENTIFIER': '', 'BOOLEAN': ''
-}
 """
 Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
 """
+from parser import Parser
+from lexer import *
 
 class Interpreter:
     """Główna klasa zarządzająca zasobami interpretera, zawiera również metody odpowiadające za skanowanie i tokenizację"""
@@ -24,6 +10,7 @@ class Interpreter:
         self.input_line = ""
         self.had_error = False
         self.source_code = ""
+        self.output = 0 # output musi działać trochę inaczej -> narazie wczytuje tylko jedną linijkę :(
         self.lexemes = []
         self.tokens = []
 
@@ -33,11 +20,13 @@ class Interpreter:
         while self.input_line != "quit;":
             self.prompt()
 
-
             if self.input_line == "run;":
                 self.scanner()
                 self.tokenizer()
-                print(self.tokens)
+                self.parser = Parser(self.tokens)
+                self.out_tree = self.parser.parse()
+                self.output = self.parser.evaluate_tree(self.out_tree)
+                print(self.output)
                 self.source_code = ""
                 self.lexemes = []
                 self.tokens = []

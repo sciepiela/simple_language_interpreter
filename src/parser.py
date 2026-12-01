@@ -3,7 +3,7 @@ Plik z parserem i pokrewnymi metodami
 """
 from grammar import *
 from typing import NamedTuple, List
-from interpreter import token_type
+from lexer import token_type
 
 class Parser:
     def __init__(self, tokens):
@@ -11,7 +11,7 @@ class Parser:
         self.current = 0
 
     def parse(self) -> Expression:
-        return self.logic()
+        return self.logic() 
 
     def advance(self):
         if self.current < len(self.tokens) - 1:
@@ -47,9 +47,9 @@ class Parser:
         return self.literal()
 
     def literal(self) -> Expression:
-        """Element związany z grupowaniem wykonany przez SI"""
+        """Element związany z grupowaniem wykonany przez SI - jest tutaj gdzieś błąd"""
         token = self.tokens[self.current]
-        if token[0] in["NUMBER", "IDENTIFIER"]:
+        if token[0] in["NUMBER", "IDENTIFIER", "BOOLEAN"]:
             self.advance()
             return Literal(token)
         if token[0] == "LPAREN":
@@ -58,27 +58,12 @@ class Parser:
             token = self.tokens[self.current]
             if token[0] == "RPAREN":
                 self.advance()
-                return Group(expr)
+                return expr
             print("błąd: oczekiwano ')'")
             return Expression()
         else:
             print(f"błąd drzewa; token: {token}")
             return Expression()
 
-
-    def print_ast(self, node: Expression, indent: str = "") -> None:
-        """Napisane przez SI - na potrzeby testów"""
-        if isinstance(node, Literal):
-            print(f"{indent}Literal({node.value!r})")
-        elif isinstance(node, Group):
-            print(f"{indent}Group")
-            self.print_ast(node.expr, indent + "  ")
-        elif isinstance(node, Unary):
-            op_type, op_lexeme = node.operator
-            print(f"{indent}Unary({op_type}: {op_lexeme!r})")
-            self.print_ast(node.expr, indent + "  ")
-        elif isinstance(node, Binary):
-            op_type, op_lexeme = node.operator
-            print(f"{indent}Binary({op_type}: {op_lexeme!r})")
-            self.print_ast(node.left_expr, indent + "  ")
-            self.print_ast(node.rigth_expr, indent + "  ")
+    def evaluate_tree(self, top_node: Expression):
+        return top_node.evaluate()

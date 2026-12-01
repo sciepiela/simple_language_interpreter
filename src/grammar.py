@@ -4,7 +4,6 @@ interpreter. Na ten moment nie mają one działać. Możliwe że usunę wszytkie
 do nich zanadto nie przywiązywać.
 """
 from abc import ABC
-from typing import NamedTuple
 
 """
 Pomyśl o tym aby przemieścić część pól do klasy bazowej
@@ -23,7 +22,7 @@ class Literal(Expression):
     def evaluate(self):
         if self.token[0] == "NUMBER":
             return float(self.token[1])
-        elif self.token[0] == "BOOL":
+        elif self.token[0] == "BOOLEAN":
             value = self.token[1]
             if value == "true":
                 return True
@@ -37,10 +36,10 @@ class Unary(Expression):
         self.expr = expr
     def evaluate(self):
         result = self.expr.evaluate()
-        if self.operator[1] == "MINUS":
+        if self.operator[0] == "MINUS":
             if isinstance(result, float):
                 return (-1) * result
-        elif self.operator[1] == "NOT":
+        elif self.operator[0] == "NOT":
             if isinstance(result, bool):
                 return not result
 
@@ -55,49 +54,42 @@ class Binary(Expression):
         left_result = self.left_expr.evaluate()
         right_result = self.rigth_expr.evaluate() 
         # logiczne
-        if self.operator[1] == "AND":
+        if self.operator[0] == "AND":
             if isinstance(left_result, bool) and isinstance(right_result, bool):
                 return left_result and right_result
-        if self.operator[1] == "OR":
+        if self.operator[0] == "OR":
             if isinstance(left_result, bool) and isinstance(right_result, bool):
                 return left_result or right_result
         # porównania
-        if self.operator[1] == "NEQUAL": # uwzględnij logiczne!!!
+        if self.operator[0] == "NEQUAL": # uwzględnij logiczne!!!
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result != right_result
-        if self.operator[1] == "DEQUAL":
+        if self.operator[0] == "DEQUAL":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result == right_result
-        if self.operator[1] == "GEQUAL":
+        if self.operator[0] == "GEQUAL":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result >= right_result
-        if self.operator[1] == "LEQUAL":
+        if self.operator[0] == "LEQUAL":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result <= right_result
-        if self.operator[1] == "LESS":
+        if self.operator[0] == "LESS":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result < right_result
-        if self.operator[1] == "GREATER":
+        if self.operator[0] == "GREATER":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result > right_result
 
         # arytmetyka
-        if self.operator[1] == "MINUS":
+        if self.operator[0] == "MINUS":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result - right_result
-        if self.operator[1] == "PLUS":
+        if self.operator[0] == "PLUS":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result + right_result
-        if self.operator[1] == "SLASH":
+        if self.operator[0] == "SLASH":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result / right_result
-        if self.operator[1] == "STAR":
+        if self.operator[0] == "STAR":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result * right_result
-
-class Group(Expression):
-    def __init__(self, expr : Expression):
-        super().__init__()
-        self.expr = expr
-    def evaluate(self):
-        return self.expr.evaluate()
