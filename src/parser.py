@@ -1,9 +1,9 @@
 """
 Plik z parserem i pokrewnymi metodami
 """
-from grammar import *
+from src.grammar import *
 from typing import NamedTuple, List
-from lexer import token_type
+from src.lexer import token_type
 
 class Parser:
     def __init__(self, tokens):

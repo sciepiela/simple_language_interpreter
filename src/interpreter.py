@@ -1,8 +1,8 @@
 """
 Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
 """
-from parser import Parser
-from lexer import *
+from src.parser import Parser
+from src.lexer import *
 
 class Interpreter:
     """Główna klasa zarządzająca zasobami interpretera, zawiera również metody odpowiadające za skanowanie i tokenizację"""
@@ -11,7 +11,6 @@ class Interpreter:
         self.had_error = False
         self.source_code = ""
         self.output = 0 # output musi działać trochę inaczej -> narazie wczytuje tylko jedną linijkę :(
-        self.lexemes = []
         self.tokens = []
 
     def run_self (self):
@@ -21,15 +20,15 @@ class Interpreter:
             self.prompt()
 
             if self.input_line == "run;":
-                self.scanner()
-                self.tokenizer()
+                self.lexer = Lexer(self.source_code)
+                self.lexer.scanner()
+                self.tokens = self.lexer.tokenizer()
                 self.parser = Parser(self.tokens)
                 self.out_tree = self.parser.parse()
                 self.output = self.parser.evaluate_tree(self.out_tree)
                 print(self.output)
                 self.source_code = ""
-                self.lexemes = []
-                self.tokens = []
+                self.lexer.flush()
             else:
                 self.source_code += self.input_line
 
@@ -44,58 +43,18 @@ class Interpreter:
         """Po implementacji ta metoda będzie wyrzucała sformatowany błąd"""
         pass
 
-    def scanner(self):
-        """
-        Metoda skanująca źródło i dzieląca go na jednoski znaczeniowe (bez klasyfikacji)
-
-        UWAGA: wpisanie "a==b" spowoduje niepoprawne działanie; tj. wczytanie tego jako jeden lexem
-        (a później rozpoznanie jako identyfikator)
-        """
-        self.lexemes = []
-        lexeme = ""
-        for i, char in enumerate(self.source_code): # enumaerate jest po to aby można było spojżeć naprzód w source_code
-
-            if char not in symbols:
-                lexeme += char # wczytujemy znaki do momentu natrafienia na symbol
-
-                if i + 1 < len(self.source_code): 
-                    next_char = self.source_code[i + 1] # zaglądamy krok dalej
-                    if next_char in symbols: # jeśli trafiamy na symbol to znaczy, że lexem się kończy
-                        self.lexemes.append(lexeme)
-                        lexeme = ""
-                else: # jeśli kończy się kod źródłowy to nie czytamy dalej
-                    self.lexemes.append(lexeme)
-                    lexeme = ""
-            else: # jeśli trafiamy na symbol to go oddzielnie dodajemy 
-                self.lexemes.append(char)
-                lexeme = "" 
-
-    def tokenizer(self):
-        """Metoda ta kategoryzuje lexemy i pomija te które nie pasują do żadnej kategorii"""
-        self.tokens = []
-        
-        for lexem in self.lexemes:
-            if lexem in (' ', '\n', '\t', '\r'):
-                continue
-            if lexem in keywords:
-                t_type = lexem.upper()
-            elif lexem in token_type:       # Uwaga! Niestety ale kiedy wklepiemy np. "12ewewd" 
-                t_type = token_type[lexem]  # to będzie to zapisane jako 'NUMBER'
-            elif lexem[0].isdigit():        # także o ile narazie jest ok, to jeszcze trzeba to poprawić
-                t_type = 'NUMBER'
-            elif lexem in ['true', 'false']:
-                t_type = 'BOOLEAN'
-            else:
-                t_type = 'IDENTIFIER'
-                
-            self.tokens.append((t_type, lexem))
 
     def test_self(self, line):
         """Metoda stworzona na potrzeby testów"""
         self.source_code = line
-        self.scanner()
-        self.tokenizer()
-        return self.tokens
+        self.lexer = Lexer(self.source_code)
+        self.lexer.scanner()
+        self.tokens = self.lexer.tokenizer()
+        self.parser = Parser(self.tokens)
+        self.out_tree = self.parser.parse()
+        self.output = self.parser.evaluate_tree(self.out_tree)
+
+        return self.output
 
 def main():
     interpreter = Interpreter()
