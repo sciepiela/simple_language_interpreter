@@ -1,25 +1,15 @@
 import pytest
-from src.interpreter import Interpreter  
+from src.lexer import Lexer
 
 def test_tokenizer_variable_declaration():
-    interpreter = Interpreter()
-    interpreter.source_code = "var x = 10 - (2 * 3);"
+    lexer = Lexer("var x = 10 - (2 * 3);")
+
+    lexer.scanner()
+    tokens = lexer.tokenizer()
+
     
-    interpreter.scanner()
-    interpreter.tokenizer()
+    expected_tokens = [ ('VAR', 'var'), ('IDENTIFIER', 'x'), ('EQUAL', '='), ('NUMBER', '10'),
+        ('MINUS', '-'), ('LPAREN','('), ('NUMBER', '2'), ('STAR', '*'), ('NUMBER', '3'),
+        ('RPAREN', ')'), ('SEMICOLON',';')]
     
-    expected_tokens = [
-        ('VAR', 'var'),
-        ('IDENTIFIER', 'x'),
-        ('EQUAL', '='),
-        ('NUMBER', '10'),
-        ('MINUS', '-'),
-        ('LPAREN','('),
-        ('NUMBER', '2'),
-        ('STAR', '*'),
-        ('NUMBER', '3'),
-        ('RPAREN', ')'),
-        ('SEMICOLON', ';')
-    ]
-    
-    assert interpreter.tokens == expected_tokens
+    assert tokens == expected_tokens

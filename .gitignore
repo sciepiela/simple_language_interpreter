@@ -1,4 +1,7 @@
 \__pycache__
 \plan.txt
 \.idea
-\src/sandbox.py
+\sandbox.py
+\.venv
+\.idea
+
