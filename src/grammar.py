@@ -1,7 +1,5 @@
 """
-Ten plik zawiera szkice klas wyrażeń gramatyki na podstawie której będzie działał
-interpreter. Na ten moment nie mają one działać. Możliwe że usunę wszytkie te metody, więc lepiej się 
-do nich zanadto nie przywiązywać.
+Ten plik zawiera klasy wyrażeń gramatyki. Jest jeszcze niepełny i część z klas może nie działać w pełni poprawnie
 """
 from abc import ABC
 
@@ -62,11 +60,15 @@ class Binary(Expression):
                 return left_result or right_result
         # porównania
         if self.operator[0] == "NEQUAL": # uwzględnij logiczne!!!
-            if isinstance(left_result, float) and isinstance(right_result, float):
+            if ((isinstance(left_result, float) and isinstance(right_result, float)) 
+                or (isinstance(left_result, bool) and isinstance(right_result, bool))):
                 return left_result != right_result
+
         if self.operator[0] == "DEQUAL":
-            if isinstance(left_result, float) and isinstance(right_result, float):
+            if ((isinstance(left_result, float) and isinstance(right_result, float)) 
+                or (isinstance(left_result, bool) and isinstance(right_result, bool))):
                 return left_result == right_result
+
         if self.operator[0] == "GEQUAL":
             if isinstance(left_result, float) and isinstance(right_result, float):
                 return left_result >= right_result

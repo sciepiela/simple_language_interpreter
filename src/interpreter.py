@@ -1,8 +1,8 @@
 """
 Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
 """
-from src.parser import Parser
-from src.lexer import *
+from parser import Parser
+from lexer import *
 
 class Interpreter:
     """Główna klasa zarządzająca zasobami interpretera, zawiera również metody odpowiadające za skanowanie i tokenizację"""
