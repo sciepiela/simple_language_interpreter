@@ -1,7 +1,8 @@
 """
 Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
 """
-from parser import Parser
+from parser import Parser, workspace
+from typing import List
 from lexer import *
 
 class Interpreter:
@@ -9,7 +10,7 @@ class Interpreter:
     def __init__ (self): 
         self.input_line = ""
         self.had_error = False
-        self.source_code = ""
+        self.source_code = []
         self.output = 0 # output musi działać trochę inaczej -> narazie wczytuje tylko jedną linijkę :(
         self.tokens = []
 
@@ -20,22 +21,23 @@ class Interpreter:
             self.prompt()
 
             if self.input_line == "run;":
-                self.lexer = Lexer(self.source_code)
-                self.lexer.scanner()
-                self.tokens = self.lexer.tokenizer()
-                self.parser = Parser(self.tokens)
-                self.out_tree = self.parser.parse()
-                self.output = self.parser.evaluate_tree(self.out_tree)
+                for line in self.source_code:
+                    self.lexer = Lexer(line)
+                    self.lexer.scanner()
+                    self.tokens = self.lexer.tokenizer()
+                    self.parser = Parser(self.tokens)
+                    self.out_tree = self.parser.parse()
+                    self.output = self.parser.evaluate_tree(self.out_tree)
+                    self.lexer.flush()
+
                 print(self.output)
-                self.source_code = ""
-                self.lexer.flush()
             else:
-                self.source_code += self.input_line
+                self.source_code.append(self.input_line)
 
             if self.had_error:
                 self.throw_error()
 
-    def prompt (self):
+    def prompt(self):
         """Metoda wczytująca dane z terminala, możliwe że zostanie usunięta"""
         self.input_line = input("> ")
 
@@ -44,15 +46,18 @@ class Interpreter:
         pass
 
 
-    def test_self(self, line):
+    def test_self(self, lines : List[str]):
         """Metoda stworzona na potrzeby testów"""
-        self.source_code = line
-        self.lexer = Lexer(self.source_code)
-        self.lexer.scanner()
-        self.tokens = self.lexer.tokenizer()
-        self.parser = Parser(self.tokens)
-        self.out_tree = self.parser.parse()
-        self.output = self.parser.evaluate_tree(self.out_tree)
+        self.source_code = lines
+        for line in self.source_code:
+            self.lexer = Lexer(line)
+            self.lexer.scanner()
+            self.tokens = self.lexer.tokenizer()
+            print(self.tokens)
+            self.parser = Parser(self.tokens)
+            self.out_tree = self.parser.parse()
+            self.output = self.parser.evaluate_tree(self.out_tree)
+            self.lexer.flush()
 
         return self.output
 

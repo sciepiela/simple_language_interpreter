@@ -63,6 +63,10 @@ class Lexer:
                 t_type = token_type[lexem]  # to będzie to zapisane jako 'NUMBER'
             elif lexem[0].isdigit():        # także o ile narazie jest ok, to jeszcze trzeba to poprawić
                 t_type = 'NUMBER'
+
+                # na tym etapie powinieneś zadbać o to aby ten lexem faktycznie zawsze był liczbą!!
+                # TYPY! TYPY! TYPY!
+                
             elif lexem in ['true', 'false']:
                 t_type = 'BOOLEAN'
             else:

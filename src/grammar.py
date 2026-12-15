@@ -3,32 +3,61 @@ Ten plik zawiera klasy wyrażeń gramatyki. Jest jeszcze niepełny i część z 
 """
 from abc import ABC
 
-"""
-Pomyśl o tym aby przemieścić część pól do klasy bazowej
-"""
+workspace = {}
 
-class Expression(ABC):
+class Node(ABC):
+    """Wszystkie węzły drzewa powinny dziedziczyć po jednej klasie"""
     def __init__(self, *args, **kwargs):
         super().__init__()
     def evaluate(self) -> float | bool | None:
         pass
 
-class Literal(Expression):
+class DeclarationStatement(Node):
+    def __init__(self, type, name, value):
+        super().__init__(type)
+        self.value = value
+        self.name = name
+        self.type = type
+    def evaluate(self):
+        evValue = self.value.evaluate()
+        if ((self.type == "VAR" and not isinstance(evValue, float)) or
+            (self.type == "BOOLEAN" and not isinstance(evValue, bool))):
+            print("TYPE ERROR")
+        workspace[self.name] = evValue
+        return evValue
+
+class AssignmentStatement(Node):
+    def __init__(self, name, newValue):
+        super().__init__()
+        self.newValue = newValue
+        self.name = name[1]
+    def evaluate(self):
+        evValue = self.newValue.evaluate()
+        if self.name not in workspace:
+            print("ASSIGNMENT ERROR", self.name)
+            return -1
+        else:
+            workspace[self.name] = evValue
+            return evValue
+
+class Literal(Node):
     def __init__(self, token : tuple[str, str]):
         super().__init__()
         self.token = token
     def evaluate(self):
         if self.token[0] == "NUMBER":
-            return float(self.token[1])
-        elif self.token[0] == "BOOLEAN":
+            return float(self.token[1]) # aż do rozwiązania drzewa wartość tokenu nie jest liczbą
+        elif self.token[0] == "BOOLEAN": # nie jestem pewien czy tak powinno być
             value = self.token[1]
             if value == "true":
                 return True
             if value == "false":
                 return False
+        elif self.token[0] == "IDENTIFIER":
+            return workspace[self.token[1]]
 
-class Unary(Expression):
-    def __init__(self, operator : tuple[str, str], expr : Expression):
+class Unary(Node):
+    def __init__(self, operator : tuple[str, str], expr : Node):
         super().__init__()
         self.operator = operator
         self.expr = expr
@@ -41,8 +70,8 @@ class Unary(Expression):
             if isinstance(result, bool):
                 return not result
 
-class Binary(Expression):
-    def __init__(self, expr1 : Expression, operator : tuple[str, str], expr2 : Expression): 
+class Binary(Node):
+    def __init__(self, expr1 : Node, operator : tuple[str, str], expr2 : Node): 
     # zastanów się nad typem operatora
         super().__init__()
         self.operator = operator
