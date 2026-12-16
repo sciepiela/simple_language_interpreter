@@ -1,6 +1,3 @@
-"""
-Plik ten chwilowo zawiera tylko kilka struktur danych na użytek lexera. W przyszłości zapewne znajdzie się tutaj klasa z metodami tokenizer i scanner
-"""
 symbols = [' ', '(', ')', '{', '}', ';', '\n', '\t', ]
 two_char_ops = ['==', '!=', '<=', '>='] # to zostanie wykorzystane do naprawienia błędów powodowanych przez wyrażenia typu "a==b" (bez spacji)
 keywords = ['var', 'logic', 'if', 'while']
@@ -19,6 +16,7 @@ token_type = {
 }
 
 class Lexer:
+    """Klasa obsługująca wczytywanie lexemów i tworzenie tokenów"""
     def __init__(self, input) -> None:
         self.source_code = input
         self.lexemes = []

@@ -6,13 +6,14 @@ from abc import ABC
 workspace = {}
 
 class Node(ABC):
-    """Wszystkie węzły drzewa powinny dziedziczyć po jednej klasie"""
+    """Klasa bazowa po której dziedziczą wszystkie klasy wyrażeń dostępnych w języku"""
     def __init__(self, *args, **kwargs):
         super().__init__()
     def evaluate(self) -> float | bool | None:
         pass
 
 class DeclarationStatement(Node):
+    """Klasa obsługująca deklarację zmiennej"""
     def __init__(self, type, name, value):
         super().__init__(type)
         self.value = value
@@ -27,6 +28,7 @@ class DeclarationStatement(Node):
         return evValue
 
 class AssignmentStatement(Node):
+    """Klasa obsługująca przypisanie zmiennej nowej wartości"""
     def __init__(self, name, newValue):
         super().__init__()
         self.newValue = newValue
@@ -41,6 +43,7 @@ class AssignmentStatement(Node):
             return evValue
 
 class Literal(Node):
+    """Klasa obsługująca wyrażenia terminalne - liczby, wartości logiczne, identyfikatory"""
     def __init__(self, token : tuple[str, str]):
         super().__init__()
         self.token = token
@@ -57,6 +60,7 @@ class Literal(Node):
             return workspace[self.token[1]]
 
 class Unary(Node):
+    """Klasa obsługująca wyrażenia unarne"""
     def __init__(self, operator : tuple[str, str], expr : Node):
         super().__init__()
         self.operator = operator
@@ -71,6 +75,7 @@ class Unary(Node):
                 return not result
 
 class Binary(Node):
+    """Klasa obsługująca wyrażenia binarne"""
     def __init__(self, expr1 : Node, operator : tuple[str, str], expr2 : Node): 
     # zastanów się nad typem operatora
         super().__init__()

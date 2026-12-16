@@ -2,6 +2,7 @@ import pytest
 from src.lexer import Lexer
 
 def test_tokenizer_variable_declaration():
+    """Test sprawdzający skanowanie i tokenizowanie"""
     lexer = Lexer("var x = 10 - (2 * 3);")
 
     lexer.scanner()

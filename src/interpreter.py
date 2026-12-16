@@ -1,17 +1,14 @@
-"""
-Interpreter jest na wczesnym etapie rozwoju, możliwe że w przyszłości część metod trafi do oddzielnych klas
-"""
 from parser import Parser, workspace
 from typing import List
 from lexer import *
 
 class Interpreter:
-    """Główna klasa zarządzająca zasobami interpretera, zawiera również metody odpowiadające za skanowanie i tokenizację"""
+    """Główna klasa zarządzająca zasobami interpretera"""
     def __init__ (self): 
         self.input_line = ""
         self.had_error = False
         self.source_code = []
-        self.output = 0 # output musi działać trochę inaczej -> narazie wczytuje tylko jedną linijkę :(
+        self.output = 0
         self.tokens = []
 
     def run_self (self):
@@ -42,7 +39,7 @@ class Interpreter:
         self.input_line = input("> ")
 
     def throw_error(self):
-        """Po implementacji ta metoda będzie wyrzucała sformatowany błąd"""
+        """Po implementacji ta metoda będzie wyrzucała sformatowany błąd, możliwe że zostanie usunięta"""
         pass
 
 
