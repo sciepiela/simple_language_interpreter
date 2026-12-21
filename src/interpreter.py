@@ -18,18 +18,17 @@ class Interpreter:
             self.prompt()
 
             if self.input_line == "run;":
-                for line in self.source_code:
-                    self.lexer = Lexer(line)
-                    self.lexer.scanner()
-                    self.tokens = self.lexer.tokenizer()
-                    self.parser = Parser(self.tokens)
-                    self.out_tree = self.parser.parse()
-                    self.output = self.parser.evaluate_tree(self.out_tree)
-                    self.lexer.flush()
+                self.lexer = Lexer(self.source_code)
+                self.lexer.scanner()
+                self.tokens = self.lexer.tokenizer()
+                self.parser = Parser(self.tokens)
+                self.out_tree = self.parser.parse()
+                self.output = self.parser.evaluate_tree(self.out_tree)
+                self.lexer.flush()
 
                 print(self.output)
             else:
-                self.source_code.append(self.input_line)
+                self.source_code += self.input_line
 
             if self.had_error:
                 self.throw_error()
@@ -42,19 +41,18 @@ class Interpreter:
         """Po implementacji ta metoda będzie wyrzucała sformatowany błąd, możliwe że zostanie usunięta"""
         pass
 
-
-    def test_self(self, lines : List[str]):
+    def test_self(self, line):
         """Metoda stworzona na potrzeby testów"""
-        self.source_code = lines
-        for line in self.source_code:
-            self.lexer = Lexer(line)
-            self.lexer.scanner()
-            self.tokens = self.lexer.tokenizer()
-            print(self.tokens)
-            self.parser = Parser(self.tokens)
-            self.out_tree = self.parser.parse()
-            self.output = self.parser.evaluate_tree(self.out_tree)
-            self.lexer.flush()
+        self.source_code = line
+
+        self.lexer = Lexer(self.source_code)
+        self.lexer.scanner()
+        self.tokens = self.lexer.tokenizer()
+        print(self.tokens)
+        self.parser = Parser(self.tokens)
+        self.out_tree = self.parser.parse()
+        self.output = self.parser.evaluate_tree(self.out_tree)
+        self.lexer.flush()
 
         return self.output
 

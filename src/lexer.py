@@ -1,6 +1,6 @@
 symbols = [' ', '(', ')', '{', '}', ';', '\n', '\t', ]
 two_char_ops = ['==', '!=', '<=', '>='] # to zostanie wykorzystane do naprawienia błędów powodowanych przez wyrażenia typu "a==b" (bez spacji)
-keywords = ['var', 'logic', 'if', 'while']
+keywords = ['var', 'logic', 'if', 'while', 'end']
 
 token_type = {
     # Operatory matematyczne
@@ -10,10 +10,11 @@ token_type = {
     # logiczne
     '==': 'DEQUAL', '!=': 'NEQUAL', '<=': 'LEQUAL', '>=': 'GEQUAL', '<': 'LESS', '>': 'GREATER', '&': 'AND', '|': 'OR', '!': 'NOT',
     # słowa klucze - wypisane dla spójności
-    'var': 'VAR', 'logic': 'LOGIC', 'if': 'IF', 'while': 'WHILE',
+    'var': 'VAR', 'logic': 'LOGIC', 'if': 'IF', 'while': 'WHILE', 'end' : 'END',
     # inne - wypisane dla spójności
     'NUMBER': '', 'IDENTIFIER': '', 'BOOLEAN': ''
 }
+"""W praktyce token_type istnieje bardziej jako część dokumentacji, a nie faktyczny kawałek kodu"""
 
 class Lexer:
     """Klasa obsługująca wczytywanie lexemów i tworzenie tokenów"""

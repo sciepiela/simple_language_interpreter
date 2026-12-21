@@ -5,7 +5,7 @@ from grammar import *
 from typing import NamedTuple, List
 from lexer import token_type
 
-
+from itertools import groupby
 
 class Parser:
     """Klasa obsługująca tworzenie drzewa AST z klas pliku grammar.py"""
@@ -13,19 +13,26 @@ class Parser:
         self.tokens = tokens
         self.current = 0
 
-    def parse(self) -> Node:
-        """Wywołanie procesu parsowania"""
-        return self.statement() 
+    def parse(self) -> List[Node]:
+        """Wywołanie procesu parsowania - zmodyfikowana wersja napisana przez SI"""
+        nodes = []
+        while self.current < len(self.tokens):
+            if self.tokens[self.current][0] == "SEMICOLON":
+                self.advance()
+                continue
+            nodes.append(self.statement())
+        return nodes
 
     def advance(self):
         """Przesunięcie sę o jeden token dalej"""
-        if self.current < len(self.tokens) - 1:
+        if self.current < len(self.tokens):
             self.current += 1
 
     def lookAhead(self):
         """sprawdzenie zawartości kolejnego tokenu bez przesuwania self.current"""
-        if self.current < len(self.tokens) - 2:
+        if self.current + 1 < len(self.tokens):
             return self.tokens[self.current + 1][0]
+        return None # SI zproponowało jawne dodanie tej części
 
     def parse_binary(self, fun, operators):
         """Szablon metody parsującej wyrażenia binarne"""
@@ -45,6 +52,8 @@ class Parser:
             return self.declarationStatement(type)
         if type == "IDENTIFIER" and self.lookAhead() == "EQUAL":
             return self.assignmentStatement()
+        if type == "IF":
+            return self.ifStatement()
         else:
             return self.logic()
 
@@ -73,8 +82,18 @@ class Parser:
     def printStatement(self):
         pass
 
-    def ifStatement(self):
-        pass
+    def ifStatement(self) -> Node:
+        self.advance()
+        condition = self.logic()
+        body = []
+        while self.tokens[self.current][0] != 'END':
+            if self.tokens[self.current][0] == "SEMICOLON":
+                self.advance()
+                continue
+            body.append(self.statement())
+        self.advance()
+        return IfStatement(condition, body)
+
 
     def whileStatement(self):
         pass
@@ -105,9 +124,9 @@ class Parser:
         return self.literal()
 
     def literal(self) -> Node:
-        """Element związany z grupowaniem wykonany przez SI - jest tutaj gdzieś błąd"""
+        """wyrażenia terminalne"""
         token = self.tokens[self.current]
-        if token[0] in["NUMBER", "IDENTIFIER", "BOOLEAN"]:
+        if token[0] in ["NUMBER", "IDENTIFIER", "BOOLEAN"]:
             self.advance()
             return Literal(token)
         if token[0] == "LPAREN":
@@ -119,10 +138,14 @@ class Parser:
                 return expr
             print("błąd: oczekiwano ')'")
             return Node()
-        else:
-            print(f"błąd drzewa; token: {token}")
-            return Node()
 
-    def evaluate_tree(self, top_node: Node):
+        self.advance()
+        print(f"błąd drzewa; token: {token}")
+        return Node()
+
+    def evaluate_tree(self, top_nodes: List[Node]):
         """metoda inicjująca rozwiązywanie drzewa składniowego"""
-        return top_node.evaluate()
+        eval = Node()
+        for top_node in top_nodes:
+            eval = top_node.evaluate()
+        return eval

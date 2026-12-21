@@ -42,6 +42,21 @@ class AssignmentStatement(Node):
             workspace[self.name] = evValue
             return evValue
 
+class IfStatement(Node):
+    """Klasa obsługująca wyrażenia warunkowe"""
+    def __init__(self, condition, body):
+        super().__init__()
+        self.condition = condition
+        self.body = body
+    def evaluate(self):
+        if self.condition:
+            eval = None
+            for statement in self.body:
+                eval = statement.evaluate()
+            return eval
+        else:
+            return self.condition
+
 class Literal(Node):
     """Klasa obsługująca wyrażenia terminalne - liczby, wartości logiczne, identyfikatory"""
     def __init__(self, token : tuple[str, str]):
