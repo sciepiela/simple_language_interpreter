@@ -49,13 +49,33 @@ class IfStatement(Node):
         self.condition = condition
         self.body = body
     def evaluate(self):
-        if self.condition:
+        condEval = self.condition.evaluate()
+        if condEval:
             eval = None
             for statement in self.body:
                 eval = statement.evaluate()
             return eval
         else:
-            return self.condition
+            return condEval
+
+class WhileStatement(Node):
+    """Klasa obsługująca pętle while - nie działa"""
+    def __init__(self, condition, body):
+        super().__init__()
+        self.condition = condition
+        self.body = body
+    def evaluate(self):
+        condEval = self.condition.evaluate()
+        eval = None
+        if condEval == False:
+            return False
+        while condEval:
+            condEval = self.condition.evaluate()
+            eval = None
+            for statement in self.body:
+                eval = statement.evaluate()
+        else:
+            return eval
 
 class Literal(Node):
     """Klasa obsługująca wyrażenia terminalne - liczby, wartości logiczne, identyfikatory"""

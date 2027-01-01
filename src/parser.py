@@ -54,6 +54,8 @@ class Parser:
             return self.assignmentStatement()
         if type == "IF":
             return self.ifStatement()
+        if type == "WHILE":
+            return self.whileStatement()
         else:
             return self.logic()
 
@@ -94,9 +96,19 @@ class Parser:
         self.advance()
         return IfStatement(condition, body)
 
+    def whileStatement(self) -> Node:
+        self.advance()
+        condition = self.logic()
+        body = []
+        while self.tokens[self.current][0] != 'END':
+            if self.tokens[self.current][0] == "SEMICOLON":
+                self.advance()
+                continue
+            body.append(self.statement())
+        self.advance()
+        return WhileStatement(condition, body)
 
-    def whileStatement(self):
-        pass
+        return Node()
 
     def logic(self) -> Node:
         """wyrażenia logiczne"""
